@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AirDrop Local - File Sharing Tanpa Internet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* ==========================================
+           AIRDROP LOCAL - MAIN STYLES
+           ========================================== */
+        
+        :root {
+            --bg-primary: #0a0a0f;
+            --bg-secondary: #12121a;
+            --bg-card: #16161f;
+            --bg-elevated: #1c1c28;
+            --bg-hover: #22222f;
+            
+            --text-primary: #f0f0f5;
+            --text-secondary: #a0a0b0;
+            --text-muted: #606070;
+            
+            --accent-cyan: #00e5c7;
+            --accent-purple: #8b5cf6;
+            --accent-orange: #f97316;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-blue: #3b82f6;
+            
+            --border-color: #252535;
+            --border-light: #353548;
+            
+            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.5);
+            --shadow-glow: 0 0 60px rgba(0, 229, 199, 0.15);
+            
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --radius-xl: 24px;
+            --radius-full: 9999px;
+            
+            --transition-fast: 0.15s ease;
+            --transition-normal: 0.3s ease;
+            --transition-slow: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+        }
+
+        /* ========== RESET ========== */
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ========== SCROLLBAR ========== */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: var(--bg-secondary); }
+        ::-webkit-scrollbar-thumb { background: var(--accent-cyan); border-radius: 3px; }
+
+        /* ========== SELECTION ========== */
+        ::selection {
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+        }
+
+        /* ========== BACKGROUND ========== */
+        .bg-pattern {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(0, 229, 199, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(139, 92, 246, 0.03) 0%, transparent 50%);
+        }
+
+        .grid-lines {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        /* ========== CONTAINER ========== */
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        /* ========== HEADER ========== */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(10, 10, 15, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-color);
+            height: 72px;
+        }
+
+        .header-inner {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .logo-icon {
+            width: 44px;
+            height: 44px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .logo-icon::after {
+            content: '';
+            position: absolute;
+            inset: -2px;
+            border-radius: inherit;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            z-index: -1;
+            opacity: 0.4;
+            filter: blur(8px);
+        }
+
+        .header-info {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+        }
+
+        .device-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-full);
+            font-size: 0.85rem;
+        }
+
+        .device-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* ========== BUTTONS ========== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 0.9rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+            border: none;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            color: var(--bg-primary);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 229, 199, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-elevated);
+            border-color: var(--accent-cyan);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--text-secondary);
+            padding: 8px 16px;
+        }
+
+        .btn-ghost:hover {
+            color: var(--accent-cyan);
+            background: rgba(0, 229, 199, 0.1);
+        }
+
+        .btn-icon {
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border-radius: var(--radius-md);
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .btn-icon:hover {
+            background: var(--bg-elevated);
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+        }
+
+        /* ========== MAIN CONTENT ========== */
+        .main {
+            padding-top: 120px;
+            padding-bottom: 60px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ========== HERO SECTION ========== */
+        .hero {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            background: rgba(0, 229, 199, 0.1);
+            border: 1px solid rgba(0, 229, 199, 0.3);
+            border-radius: var(--radius-full);
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            margin-bottom: 24px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            margin-bottom: 16px;
+            animation: fadeInUp 0.6s ease 0.1s both;
+        }
+
+        .hero-title span {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-description {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto;
+            animation: fadeInUp 0.6s ease 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ========== LAYOUT GRID ========== */
+        .app-grid {
+            display: grid;
+            grid-template-columns: 1fr 360px;
+            gap: 32px;
+            align-items: start;
+        }
+
+        /* ========== DROP ZONE ========== */
+        .drop-section {
+            animation: fadeInUp 0.6s ease 0.3s both;
+        }
+
+        .drop-zone {
+            background: var(--bg-card);
+            border: 2px dashed var(--border-light);
+            border-radius: var(--radius-xl);
+            padding: 60px 40px;
+            text-align: center;
+            transition: all var(--transition-normal);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .drop-zone::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(0, 229, 199, 0.05), rgba(139, 92, 246, 0.05));
+            opacity: 0;
+            transition: opacity var(--transition-normal);
+        }
+
+        .drop-zone:hover,
+        .drop-zone.drag-over {
+            border-color: var(--accent-cyan);
+            background: var(--bg-elevated);
+        }
+
+        .drop-zone:hover::before,
+        .drop-zone.drag-over::before {
+            opacity: 1;
+        }
+
+        .drop-zone.drag-over {
+            transform: scale(1.01);
+            box-shadow: var(--shadow-glow);
+        }
+
+        .drop-zone-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .drop-zone-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 24px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .drop-zone-title {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .drop-zone-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .drop-zone-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 14px 28px;
+            background: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            color: var(--text-primary);
+            font-family: var(--font-display);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .drop-zone-btn:hover {
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+            border-color: var(--accent-cyan);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* ========== FILE LIST ========== */
+        .files-section {
+            margin-top: 32px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .section-title {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-count {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .files-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .file-item {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all var(--transition-fast);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .file-item:hover {
+            border-color: var(--border-light);
+            background: var(--bg-elevated);
+        }
+
+        .file-item.uploading {
+            border-color: var(--accent-blue);
+        }
+
+        .file-item.complete {
+            border-color: var(--accent-green);
+        }
+
+        .file-icon {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-elevated);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .file-icon.image {
+            padding: 0;
+        }
+
+        .file-icon.image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .file-icon.pdf { color: #ef4444; }
+        .file-icon.doc { color: #3b82f6; }
+        .file-icon.zip { color: #f97316; }
+        .file-icon.video { color: #ec4899; }
+        .file-icon.audio { color: #8b5cf6; }
+        .file-icon.other { color: var(--text-muted); }
+
+        .file-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .file-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .file-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .file-size {
+            color: var(--text-secondary);
+        }
+
+        .file-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .file-status.uploading { color: var(--accent-blue); }
+        .file-status.complete { color: var(--accent-green); }
+
+        .file-progress {
+            width: 100%;
+            height: 4px;
+            background: var(--bg-primary);
+            border-radius: 2px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+
+        .file-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        .file-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .file-action-btn {
+            width: 36px;
+            height: 36px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-fast);
+        }
+
+        .file-action-btn:hover {
+            background: var(--bg-hover);
+            color: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+        }
+
+        .file-action-btn.delete:hover {
+            color: var(--accent-red);
+            border-color: var(--accent-red);
+        }
+
+        /* ========== SIDEBAR ========== */
+        .sidebar {
+            position: sticky;
+            top: 104px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            animation: fadeInUp 0.6s ease 0.4s both;
+        }
+
+        /* ========== QR CODE CARD ========== */
+        .qr-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            text-align: center;
+        }
+
+        .qr-card-title {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .qr-card-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .qr-code-wrapper {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .qr-code-wrapper canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .qr-link {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 16px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            color: var(--accent-cyan);
+            word-break: break-all;
+            text-align: left;
+            margin-bottom: 16px;
+        }
+
+        .qr-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .qr-actions .btn {
+            flex: 1;
+            padding: 12px 16px;
+            font-size: 0.85rem;
+        }
+
+        /* ========== PEERS CARD ========== */
+        .peers-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+        }
+
+        .peers-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .peers-title {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .peers-count {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .peers-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .peer-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            transition: all var(--transition-fast);
+            cursor: pointer;
+        }
+
+        .peer-item:hover {
+            border-color: var(--accent-cyan);
+            background: var(--bg-elevated);
+        }
+
+        .peer-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-orange));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        .peer-info {
+            flex: 1;
+        }
+
+        .peer-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .peer-device {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .peer-status {
+            width: 10px;
+            height: 10px;
+            background: var(--accent-green);
+            border-radius: 50%;
+        }
+
+        .peer-status.away {
+            background: var(--accent-orange);
+        }
+
+        .no-peers {
+            text-align: center;
+            padding: 24px;
+            color: var(--text-muted);
+        }
+
+        .no-peers svg {
+            margin-bottom: 12px;
+            opacity: 0.5;
+        }
+
+        /* ========== STATS CARD ========== */
+        .stats-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 16px;
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+        }
+
+        .stat-value {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* ========== TOAST ========== */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+            min-width: 300px;
+            animation: toastSlide 0.3s ease;
+        }
+
+        @keyframes toastSlide {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .toast.removing {
+            animation: toastSlideOut 0.3s ease forwards;
+        }
+
+        @keyframes toastSlideOut {
+            to { transform: translateX(120%); opacity: 0; }
+        }
+
+        .toast-icon {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .toast-icon.success { background: var(--accent-green); color: white; }
+        .toast-icon.error { background: var(--accent-red); color: white; }
+        .toast-icon.info { background: var(--accent-blue); color: white; }
+
+        .toast-content { flex: 1; }
+        .toast-title { font-weight: 600; margin-bottom: 2px; }
+        .toast-message { font-size: 0.85rem; color: var(--text-secondary); }
+
+        /* ========== EMPTY STATE ========== */
+        .empty-state {
+            text-align: center;
+            padding: 48px 24px;
+            color: var(--text-muted);
+        }
+
+        .empty-state svg {
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        .empty-state-title {
+            font-family: var(--font-display);
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 992px) {
+            .app-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-info {
+                display: none;
+            }
+            
+            .hero-title {
+                font-size: 1.75rem;
+            }
+            
+            .drop-zone {
+                padding: 40px 24px;
+            }
+            
+            .drop-zone-icon {
+                width: 60px;
+                height: 60px;
+            }
+            
+            .qr-code-wrapper {
+                width: 180px;
+                height: 180px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                padding: 0 16px;
+            }
+            
+            .file-item {
+                flex-wrap: wrap;
+            }
+            
+            .file-actions {
+                width: 100%;
+                margin-top: 12px;
+                padding-top: 12px;
+                border-top: 1px solid var(--border-color);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-pattern"></div>
+    <div class="grid-lines"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-inner">
+            <a href="#" class="logo">
+                <div class="logo-icon">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                </div>
+                AirDrop Local
+            </a>
+            
+            <div class="header-info">
+                <div class="device-badge">
+                    <span class="device-dot"></span>
+                    <span id="deviceName">Loading...</span>
+                </div>
+                <div class="device-badge" style="background: rgba(16, 185, 129, 0.1); border-color: rgba(16, 185, 129, 0.3);">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                        <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                        <line x1="12" y1="20" x2="12.01" y2="20"/>
+                    </svg>
+                    Offline Mode
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <button class="btn-icon" onclick="showToast('info', 'Tip', 'Drag files to the drop zone to share')" title="Help">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"/>
+                        <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+                        <line x1="12" y1="17" x2="12.01" y2="17"/>
+                    </svg>
+                </button>
+                <button class="btn btn-secondary" onclick="clearAllFiles()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                    Clear All
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main">
+        <div class="container">
+            <!-- Hero -->
+            <div class="hero">
+                <div class="hero-badge">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                        <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                        <line x1="12" y1="20" x2="12.01" y2="20"/>
+                    </svg>
+                    Local Network Only - No Internet Required
+                </div>
+                <h1 class="hero-title">
+                    Share Files <span>Instantly</span>
+                </h1>
+                <p class="hero-description">
+                    Transfer files between devices on the same network. Fast, secure, and no installation required.
+                </p>
+            </div>
+
+            <!-- App Grid -->
+            <div class="app-grid">
+                <!-- Left Column -->
+                <div class="drop-section">
+                    <!-- Drop Zone -->
+                    <div class="drop-zone" id="dropZone">
+                        <div class="drop-zone-content">
+                            <div class="drop-zone-icon">
+                                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
+                            <h3 class="drop-zone-title">Drop your files here</h3>
+                            <p class="drop-zone-subtitle">or click to browse from your device</p>
+                            <button class="drop-zone-btn" onclick="document.getElementById('fileInput').click()">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+                                    <polyline points="13 2 13 9 20 9"/>
+                                </svg>
+                                Select Files
+                            </button>
+                        </div>
+                    </div>
+                    <input type="file" id="fileInput" class="file-input" multiple>
+
+                    <!-- Files List -->
+                    <div class="files-section">
+                        <div class="section-header">
+                            <h3 class="section-title">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+                                    <polyline points="13 2 13 9 20 9"/>
+                                </svg>
+                                Shared Files
+                                <span class="file-count" id="fileCount">(0 files)</span>
+                            </h3>
+                        </div>
+                        <div class="files-list" id="filesList">
+                            <div class="empty-state">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+                                    <polyline points="13 2 13 9 20 9"/>
+                                </svg>
+                                <div class="empty-state-title">No files shared yet</div>
+                                <p>Drop files above to start sharing</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column (Sidebar) -->
+                <div class="sidebar">
+                    <!-- QR Code Card -->
+                    <div class="qr-card">
+                        <h4 class="qr-card-title">Scan to Connect</h4>
+                        <p class="qr-card-subtitle">Other devices can scan this code to access</p>
+                        <div class="qr-code-wrapper">
+                            <canvas id="qrCode"></canvas>
+                        </div>
+                        <div class="qr-link" id="shareLink">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                            </svg>
+                            <span>http://192.168.1.100:8080</span>
+                        </div>
+                        <div class="qr-actions">
+                            <button class="btn btn-secondary" onclick="copyLink()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                                </svg>
+                                Copy
+                            </button>
+                            <button class="btn btn-primary" onclick="refreshQR()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="23 4 23 10 17 10"/>
+                                    <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+                                </svg>
+                                Refresh
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Peers Card -->
+                    <div class="peers-card">
+                        <div class="peers-header">
+                            <h4 class="peers-title">Connected Devices</h4>
+                            <span class="peers-count" id="peersCount">2 online</span>
+                        </div>
+                        <div class="peers-list" id="peersList">
+                            <!-- Peers rendered by JS -->
+                        </div>
+                    </div>
+
+                    <!-- Stats Card -->
+                    <div class="stats-card">
+                        <div class="stats-grid">
+                            <div class="stat-item">
+                                <div class="stat-value" id="totalFiles">0</div>
+                                <div class="stat-label">Files</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="totalSize">0 B</div>
+                                <div class="stat-label">Total Size</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="totalDownloads">0</div>
+                                <div class="stat-label">Downloads</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value" id="uptime">0m</div>
+                                <div class="stat-label">Uptime</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+        // ==========================================
+        // AIRDROP LOCAL - MAIN JAVASCRIPT
+        // ==========================================
+
+        // ========== STATE ==========
+        const state = {
+            files: [],
+            peers: [
+                { id: 1, name: 'Laptop Andi', device: 'Windows PC', status: 'online', initials: 'LA' },
+                { id: 2, name: 'iPhone Sarah', device: 'iOS Device', status: 'online', initials: 'IS' },
+                { id: 3, name: 'Tablet Budi', device: 'Android Tablet', status: 'away', initials: 'TB' }
+            ],
+            startTime: Date.now(),
+            downloads: 0
+        };
+
+        // ========== UTILITY FUNCTIONS ==========
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function getFileIcon(type) {
+            const iconMap = {
+                'image': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+                'pdf': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>',
+                'doc': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>',
+                'zip': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>',
+                'video': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>',
+                'audio': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+                'other': '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><polyline points="13 2 13 9 20 9"/></svg>'
+            };
+            
+            if (type.startsWith('image/')) return iconMap.image;
+            if (type === 'application/pdf') return iconMap.pdf;
+            if (type.includes('word') || type.includes('document')) return iconMap.doc;
+            if (type.includes('zip') || type.includes('rar') || type.includes('archive')) return iconMap.zip;
+            if (type.startsWith('video/')) return iconMap.video;
+            if (type.startsWith('audio/')) return iconMap.audio;
+            return iconMap.other;
+        }
+
+        function getFileTypeClass(type) {
+            if (type.startsWith('image/')) return 'image';
+            if (type === 'application/pdf') return 'pdf';
+            if (type.includes('word') || type.includes('document')) return 'doc';
+            if (type.includes('zip') || type.includes('rar') || type.includes('archive')) return 'zip';
+            if (type.startsWith('video/')) return 'video';
+            if (type.startsWith('audio/')) return 'audio';
+            return 'other';
+        }
+
+        function generateId() {
+            return Math.random().toString(36).substr(2, 9);
+        }
+
+        // ========== TOAST ==========
+        function showToast(type, title, message) {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = 'toast';
+            
+            const iconSvg = type === 'success' 
+                ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>'
+                : type === 'error'
+                ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>'
+                : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+            
+            toast.innerHTML = `
+                <div class="toast-icon ${type}">${iconSvg}</div>
+                <div class="toast-content">
+                    <div class="toast-title">${title}</div>
+                    <div class="toast-message">${message}</div>
+                </div>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.add('removing');
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // ========== DEVICE NAME ==========
+        function generateDeviceName() {
+            const devices = ['Desktop', 'Laptop', 'PC', 'Workstation'];
+            const names = ['Andi', 'Budi', 'Chika', 'David', 'Emma'];
+            const device = devices[Math.floor(Math.random() * devices.length)];
+            const name = names[Math.floor(Math.random() * names.length)];
+            return `${device} ${name}`;
+        }
+
+        // ========== QR CODE GENERATOR ==========
+        function generateQRCode(text) {
+            const canvas = document.getElementById('qrCode');
+            const ctx = canvas.getContext('2d');
+            const size = 176;
+            
+            canvas.width = size;
+            canvas.height = size;
+            
+            // Simple QR-like pattern (decorative for demo)
+            const moduleCount = 21;
+            const moduleSize = size / moduleCount;
+            
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
+            
+            ctx.fillStyle = '#0a0a0f';
+            
+            // Generate pattern based on text hash
+            let hash = 0;
+            for (let i = 0; i < text.length; i++) {
+                hash = ((hash << 5) - hash) + text.charCodeAt(i);
+                hash = hash & hash;
+            }
+            
+            // Position patterns (corners)
+            drawPositionPattern(ctx, 0, 0, moduleSize);
+            drawPositionPattern(ctx, 14 * moduleSize, 0, moduleSize);
+            drawPositionPattern(ctx, 0, 14 * moduleSize, moduleSize);
+            
+            // Data modules
+            for (let row = 0; row < moduleCount; row++) {
+                for (let col = 0; col < moduleCount; col++) {
+                    if (isPositionPattern(row, col)) continue;
+                    
+                    const seed = (hash + row * 31 + col * 17) % 100;
+                    if (seed > 45) {
+                        ctx.fillRect(col * moduleSize, row * moduleSize, moduleSize - 1, moduleSize - 1);
+                    }
+                }
+            }
+        }
+
+        function drawPositionPattern(ctx, x, y, moduleSize) {
+            // Outer square
+            ctx.fillRect(x, y, moduleSize * 7, moduleSize * 7);
+            
+            // White inner
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(x + moduleSize, y + moduleSize, moduleSize * 5, moduleSize * 5);
+            
+            // Inner square
+            ctx.fillStyle = '#0a0a0f';
+            ctx.fillRect(x + moduleSize * 2, y + moduleSize * 2, moduleSize * 3, moduleSize * 3);
+        }
+
+        function isPositionPattern(row, col) {
+            // Top-left
+            if (row < 8 && col < 8) return true;
+            // Top-right
+            if (row < 8 && col > 13) return true;
+            // Bottom-left
+            if (row > 13 && col < 8) return true;
+            return false;
+        }
+
+        // ========== FILE HANDLING ==========
+        function handleFiles(fileList) {
+            const files = Array.from(fileList);
+            
+            files.forEach(file => {
+                const fileData = {
+                    id: generateId(),
+                    name: file.name,
+                    size: file.size,
+                    type: file.type,
+                    progress: 0,
+                    status: 'uploading',
+                    file: file,
+                    preview: null
+                };
+                
+                // Generate preview for images
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        fileData.preview = e.target.result;
+                        renderFiles();
+                    };
+                    reader.readAsDataURL(file);
+                }
+                
+                state.files.unshift(fileData);
+                simulateUpload(fileData);
+            });
+            
+            renderFiles();
+            updateStats();
+            showToast('success', 'Files Added', `${files.length} file(s) added to share queue`);
+        }
+
+        function simulateUpload(fileData) {
+            const duration = Math.random() * 2000 + 1000;
+            const startTime = Date.now();
+            
+            const updateProgress = () => {
+                const elapsed = Date.now() - startTime;
+                const progress = Math.min((elapsed / duration) * 100, 100);
+                
+                fileData.progress = progress;
+                
+                if (progress < 100) {
+                    requestAnimationFrame(updateProgress);
+                } else {
+                    fileData.status = 'complete';
+                    state.downloads++;
+                    updateStats();
+                }
+                
+                renderFiles();
+            };
+            
+            requestAnimationFrame(updateProgress);
+        }
+
+        function removeFile(id) {
+            state.files = state.files.filter(f => f.id !== id);
+            renderFiles();
+            updateStats();
+            showToast('success', 'File Removed', 'File has been removed from the list');
+        }
+
+        function downloadFile(id) {
+            const file = state.files.find(f => f.id === id);
+            if (!file || !file.file) return;
+            
+            const url = URL.createObjectURL(file.file);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = file.name;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            state.downloads++;
+            updateStats();
+            showToast('success', 'Download Started', `Downloading ${file.name}`);
+        }
+
+        function clearAllFiles() {
+            state.files = [];
+            renderFiles();
+            updateStats();
+            showToast('success', 'Cleared', 'All files have been removed');
+        }
+
+        // ========== RENDER FUNCTIONS ==========
+        function renderFiles() {
+            const container = document.getElementById('filesList');
+            const countEl = document.getElementById('fileCount');
+            
+            countEl.textContent = `(${state.files.length} files)`;
+            
+            if (state.files.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/>
+                            <polyline points="13 2 13 9 20 9"/>
+                        </svg>
+                        <div class="empty-state-title">No files shared yet</div>
+                        <p>Drop files above to start sharing</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            container.innerHTML = state.files.map(file => {
+                const typeClass = getFileTypeClass(file.type);
+                const isImage = file.type.startsWith('image/');
+                
+                return `
+                    <div class="file-item ${file.status}">
+                        <div class="file-icon ${typeClass} ${isImage && file.preview ? 'image' : ''}">
+                            ${isImage && file.preview 
+                                ? `<img src="${file.preview}" alt="${file.name}">` 
+                                : getFileIcon(file.type)}
+                        </div>
+                        <div class="file-info">
+                            <div class="file-name">${file.name}</div>
+                            <div class="file-meta">
+                                <span class="file-size">${formatFileSize(file.size)}</span>
+                                <span class="file-status ${file.status}">
+                                    ${file.status === 'uploading' 
+                                        ? `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg> Uploading...`
+                                        : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Ready`}
+                                </span>
+                            </div>
+                            ${file.status === 'uploading' 
+                                ? `<div class="file-progress"><div class="file-progress-bar" style="width: ${file.progress}%"></div></div>` 
+                                : ''}
+                        </div>
+                        <div class="file-actions">
+                            <button class="file-action-btn" onclick="downloadFile('${file.id}')" title="Download">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="7 10 12 15 17 10"/>
+                                    <line x1="12" y1="15" x2="12" y2="3"/>
+                                </svg>
+                            </button>
+                            <button class="file-action-btn delete" onclick="removeFile('${file.id}')" title="Remove">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <polyline points="3 6 5 6 21 6"/>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPeers() {
+            const container = document.getElementById('peersList');
+            const countEl = document.getElementById('peersCount');
+            
+            const onlineCount = state.peers.filter(p => p.status === 'online').length;
+            countEl.textContent = `${onlineCount} online`;
+            
+            container.innerHTML = state.peers.map(peer => `
+                <div class="peer-item">
+                    <div class="peer-avatar">${peer.initials}</div>
+                    <div class="peer-info">
+                        <div class="peer-name">${peer.name}</div>
+                        <div class="peer-device">${peer.device}</div>
+                    </div>
+                    <div class="peer-status ${peer.status === 'away' ? 'away' : ''}"></div>
+                </div>
+            `).join('');
+        }
+
+        function updateStats() {
+            const totalSize = state.files.reduce((sum, f) => sum + f.size, 0);
+            
+            document.getElementById('totalFiles').textContent = state.files.length;
+            document.getElementById('totalSize').textContent = formatFileSize(totalSize);
+            document.getElementById('totalDownloads').textContent = state.downloads;
+        }
+
+        function updateUptime() {
+            const elapsed = Math.floor((Date.now() - state.startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const hours = Math.floor(minutes / 60);
+            
+            let uptime = '';
+            if (hours > 0) {
+                uptime = `${hours}h ${minutes % 60}m`;
+            } else {
+                uptime = `${minutes}m`;
+            }
+            
+            document.getElementById('uptime').textContent = uptime;
+        }
+
+        // ========== DRAG & DROP ==========
+        function initDragDrop() {
+            const dropZone = document.getElementById('dropZone');
+            const fileInput = document.getElementById('fileInput');
+            
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, preventDefaults, false);
+                document.body.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            function preventDefaults(e) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+            
+            ['dragenter', 'dragover'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => {
+                    dropZone.classList.add('drag-over');
+                });
+            });
+            
+            ['dragleave', 'drop'].forEach(eventName => {
+                dropZone.addEventListener(eventName, () => {
+                    dropZone.classList.remove('drag-over');
+                });
+            });
+            
+            dropZone.addEventListener('drop', (e) => {
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFiles(files);
+                }
+            });
+            
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFiles(e.target.files);
+                }
+            });
+            
+            dropZone.addEventListener('click', () => {
+                fileInput.click();
+            });
+        }
+
+        // ========== LINK & QR ==========
+        function generateShareLink() {
+            const ip = `192.168.${Math.floor(Math.random() * 255)}.${Math.floor(Math.random() * 255)}`;
+            const port = 8080;
+            return `http://${ip}:${port}`;
+        }
+
+        function copyLink() {
+            const link = document.getElementById('shareLink').textContent;
+            navigator.clipboard.writeText(link).then(() => {
+                showToast('success', 'Link Copied', 'Share link copied to clipboard');
+            }).catch(() => {
+                showToast('error', 'Copy Failed', 'Could not copy link to clipboard');
+            });
+        }
+
+        function refreshQR() {
+            const newLink = generateShareLink();
+            document.getElementById('shareLink').innerHTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                <span>${newLink}</span>
+            `;
+            generateQRCode(newLink);
+            showToast('info', 'QR Refreshed', 'New connection link generated');
+        }
+
+        // ========== SIMULATE PEER ACTIVITY ==========
+        function simulatePeerActivity() {
+            setInterval(() => {
+                state.peers.forEach(peer => {
+                    if (Math.random() > 0.9) {
+                        peer.status = peer.status === 'online' ? 'away' : 'online';
+                    }
+                });
+                renderPeers();
+            }, 5000);
+        }
+
+        // ========== INITIALIZATION ==========
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set device name
+            document.getElementById('deviceName').textContent = generateDeviceName();
+            
+            // Generate initial QR
+            const initialLink = generateShareLink();
+            document.getElementById('shareLink').innerHTML = `
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                    <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                <span>${initialLink}</span>
+            `;
+            generateQRCode(initialLink);
+            
+            // Initialize components
+            initDragDrop();
+            renderPeers();
+            updateStats();
+            
+            // Simulate peer activity
+            simulatePeerActivity();
+            
+            // Update uptime every minute
+            setInterval(updateUptime, 60000);
+            updateUptime();
+            
+            // Add demo files for showcase
+            setTimeout(() => {
+                showToast('info', 'Welcome!', 'Drag and drop files to start sharing');
+            }, 1000);
+        });
+    </script>
+</body>
+</html>
